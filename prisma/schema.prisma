@@ -1,0 +1,86 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+enum Role {
+  STUDENT
+  ADMIN
+}
+
+enum ItemType {
+  LOST
+  FOUND
+}
+
+model User {
+  id            Int            @id @default(autoincrement())
+  name          String
+  email         String         @unique
+  password      String
+  role          Role           @default(STUDENT)
+  refreshTokens RefreshToken[]
+  foundItems    FoundItem[]
+  lostItems     LostItem[]
+  notifications Notification[]
+  claims        Claim[]        @relation("UserClaims")
+}
+
+model RefreshToken {
+  id        Int      @id @default(autoincrement())
+  token     String   @unique
+  expiresAt DateTime
+  userId    Int
+  user      User     @relation(fields: [userId], references: [id])
+  createdAt DateTime @default(now())
+}
+
+model FoundItem {
+  id          Int      @id @default(autoincrement())
+  title       String
+  description String
+  location    String
+  category    String
+  status      String?
+  userId      Int
+  user        User     @relation(fields: [userId], references: [id])
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+}
+
+model LostItem {
+  id          Int      @id @default(autoincrement())
+  title       String
+  description String
+  location    String
+  category    String
+  status      String?
+  userId      Int
+  user        User     @relation(fields: [userId], references: [id])
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+}
+
+model Claim {
+  id        Int      @id @default(autoincrement())
+  itemType  ItemType
+  itemId    Int
+  message   String
+  claimerId Int
+  claimer   User     @relation("UserClaims", fields: [claimerId], references: [id])
+  createdAt DateTime @default(now())
+}
+
+model Notification {
+  id        Int      @id @default(autoincrement())
+  userId    Int
+  user      User     @relation(fields: [userId], references: [id])
+  title     String
+  message   String
+  read      Boolean  @default(false)
+  createdAt DateTime @default(now())
+}
